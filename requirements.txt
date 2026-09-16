@@ -1,0 +1,9 @@
+# The runtime, the demo domain (sqlite3) and the CLI use only the standard library.
+
+# Tests
+pytest>=7.0
+
+# Optional: the CrewAI version of the assistant in integrations/crewai_flow.py.
+# Conversational flows are experimental and live under crewai.experimental in
+# this exact release; pin it.
+#   pip install crewai==1.15.6

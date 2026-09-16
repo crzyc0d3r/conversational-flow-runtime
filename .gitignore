@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+env/
+*.egg-info/
+
+# Session files and exported traces are runtime data.
+sessions/
+traces.jsonl
+*.trace.jsonl
+
+# Never commit credentials; model keys come from environment variables.
+.env
+
+.DS_Store
