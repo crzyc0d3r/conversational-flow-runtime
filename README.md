@@ -1,12 +1,11 @@
-# conversational-flow-runtime
+# Conversational flow runtime
 
-Why a multi-turn agent needs more than a task graph, shown as a runnable
-system: the failure where a persisted flow replays its first answer on the
-second turn, the two leaks underneath it, and a conversational runtime that
-gives every message a fresh graph run while preserving the session around it.
-Standard library only.
+Reproduce a conversation bug where the second turn returns the first answer.
+Then compare it with a runtime that creates a fresh graph run for each
+message while preserving session state. The demo uses only the Python
+standard library.
 
-## What this is and why
+## Why the first answer repeats
 
 Agent frameworks represent one run as a graph. A call enters the graph, moves
 through its nodes, and returns an answer. That works for bounded tasks such as
@@ -52,31 +51,7 @@ repository's runtime onto that API one concept at a time.
 
 ## Architecture
 
-```mermaid
-flowchart TD
-    MSG["message + session id"] --> RESTORE["1. restore session<br/>history + domain data<br/>(never execution progress)"]
-    RESTORE --> RESET["2. reset run state<br/>completed nodes cleared"]
-    RESET --> APPEND["3. append user message"]
-    APPEND --> ROUTER{"4. router"}
-
-    ROUTER -->|"rule: order #NNNN"| LOOKUP["lookup_order<br/>SQLite order service"]
-    ROUTER -->|"classifier: delay / why"| RESEARCH["research_delay<br/>researcher -> summarizer<br/>web access"]
-    ROUTER -->|"classifier: return / refund"| POLICY["return_policy<br/>retrieval over policy docs"]
-    ROUTER -->|"classifier: repeat / you said"| HIST["answer_from_history<br/>reads history, no tools"]
-    ROUTER -->|"rule: bye"| END["end"]
-    ROUTER -->|"default"| CONV["converse"]
-
-    LOOKUP --> OUT
-    RESEARCH -->|"private events + agent threads"| PRIV[("state.events<br/>state.agent_threads")]
-    RESEARCH --> OUT
-    POLICY --> OUT
-    HIST --> OUT
-    END --> FIN["finalize + export trace"]
-    CONV --> OUT
-
-    OUT["5. reply -> history<br/>6. save session"] --> TRACE[("session trace<br/>route / handler / tool / reply<br/>spans, open across turns")]
-    MSG -.next turn.-> RESTORE
-```
+![Conversational flow runtime · Architecture and data flow](docs/architecture.svg)
 
 ## Code map
 
@@ -105,7 +80,7 @@ python cli.py bug
 python cli.py chat --private
 python cli.py trace --export traces.jsonl
 python cli.py repl --sessions ./sessions
-pip install -r requirements.txt && pytest -q
+python -m pip install -r requirements.txt && python -m pytest -q
 ```
 
 `chat` sends six messages through one session. The turn to watch is the
